@@ -1,0 +1,10 @@
+[
+  {"id": "m1", "name": "Veg Sandwich",        "price": 120, "allergens": ["gluten"],            "stock": 12},
+  {"id": "m2", "name": "Coffee",              "price": 60,  "allergens": ["milk"],              "stock": 30},
+  {"id": "m3", "name": "Masala Omelette",     "price": 90,  "allergens": ["egg"],               "stock": 8},
+  {"id": "m4", "name": "Peanut Butter Toast", "price": 80,  "allergens": ["peanuts", "gluten"], "stock": 6},
+  {"id": "m5", "name": "Poha",                "price": 70,  "allergens": [],                    "stock": 10},
+  {"id": "m6", "name": "Fruit Bowl",          "price": 100, "allergens": [],                    "stock": 0},
+  {"id": "m7", "name": "Paneer Wrap",         "price": 150, "allergens": ["gluten", "milk"],    "stock": 5},
+  {"id": "m8", "name": "Masala Tea",          "price": 40,  "allergens": ["milk"],              "stock": 25}
+]

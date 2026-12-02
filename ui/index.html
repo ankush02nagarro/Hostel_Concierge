@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Hostel Concierge</title>
+<style>
+  :root {
+    --bg: #f4f1ec; --panel: #ffffff; --ink: #1f2430; --muted: #6b7280; --line: #e5e1d8;
+    --accent: #e8731a; --accent-dark: #c25b0c; --blue: #2563eb; --green: #15803d; --red: #b91c1c; --amber: #b45309;
+    --me: #1f2430; --bot: #f3efe7;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 290px minmax(0, 1fr) 360px; height: 100vh; gap: 14px; padding: 14px; }
+  .col { display: flex; flex-direction: column; min-height: 0; gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .scroll { overflow-y: auto; min-height: 0; }
+
+  /* left: reference prompts */
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 50% 70%, #ffd166, var(--accent)); }
+  .brand b { display: block; font-size: 16px; } .brand span { font-size: 12px; color: var(--muted); }
+  .ref { padding: 10px 0; border-top: 1px solid var(--line); }
+  .ref:first-of-type { border-top: 0; }
+  .ref-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .badge { background: var(--ink); color: #fff; border-radius: 6px; padding: 1px 8px; font-weight: 600; font-size: 12px; }
+  .tests { font-size: 12px; color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .prompt { display: block; width: 100%; text-align: left; margin-top: 5px; padding: 8px 10px; border: 1px solid var(--line);
+            border-radius: 10px; background: #fcfbf8; color: var(--ink); }
+  .prompt:hover:not(:disabled) { border-color: var(--accent); background: #fff6ec; }
+  .prompt .n { display: inline-block; min-width: 16px; color: var(--accent-dark); font-weight: 700; }
+  .tool-btn { width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px dashed #c9c3b6; background: transparent; border-radius: 10px; color: var(--ink); text-align: left; }
+  .tool-btn:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+  .tool-btn.reset:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+
+  /* centre: chat */
+  .chat-card { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .chat-head h2 { margin: 0; font-size: 17px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #f3efe7; border: 1px solid var(--line); }
+  .chip.ok { background: #e7f6ec; border-color: #b7e2c4; color: var(--green); }
+  .chip.bad { background: #fdecec; border-color: #f4bcbc; color: var(--red); }
+  #chat { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; } .msg.me { justify-content: flex-end; }
+  .bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; background: var(--bot); }
+  .bubble p { margin: 0 0 6px; } .bubble p:last-child { margin: 0; }
+  .bubble ul, .bubble ol { margin: 4px 0 6px 18px; padding: 0; }
+  .bubble code { background: rgba(0,0,0,.07); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  .bubble table { border-collapse: collapse; margin: 6px 0; font-size: 14px; background: #fff; }
+  .bubble th, .bubble td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; }
+  .bubble th { background: #faf7f1; }
+  .msg.me .bubble { background: var(--me); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot .bubble { border-bottom-left-radius: 4px; }
+  .msg.error .bubble { background: #fdecec; color: var(--red); }
+  .msg.note { justify-content: center; } .msg.note .bubble { background: transparent; color: var(--muted); font-size: 13px; text-align: center; max-width: 92%; }
+  .msg.approval .bubble { background: #fff7e6; border: 2px solid #f2c26b; min-width: 340px; }
+  .ap-title { font-weight: 700; color: var(--amber); margin-bottom: 2px; }
+  .ap-tool { font: 12px Consolas, monospace; color: var(--muted); margin-bottom: 6px; }
+  .ap-text { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .ap-actions { display: flex; gap: 10px; }
+  .ap-actions button { flex: 1; padding: 9px 14px; border-radius: 10px; border: 0; color: #fff; font-weight: 600; font-size: 15px; }
+  .approve { background: var(--green); } .reject { background: var(--red); }
+  .ap-done { font-weight: 700; } .ap-done.yes { color: var(--green); } .ap-done.no { color: var(--red); }
+  .dots i { display: inline-block; width: 7px; height: 7px; margin-right: 3px; border-radius: 50%; background: var(--muted); animation: b 1s infinite ease-in-out; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .composer { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line); }
+  textarea { flex: 1; resize: none; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; height: 46px; background: #fcfbf8; }
+  textarea:focus { outline: 2px solid #f6c89c; border-color: var(--accent); }
+  #send { padding: 0 22px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; }
+  #send:hover:not(:disabled) { background: var(--accent-dark); }
+
+  /* right: live state + trace */
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 14px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .status-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; }
+  .status-pill.checked-out { background: #eee; color: #555; } .status-pill.booked { background: #fef3c7; color: #92400e; }
+  .orders { margin-top: 8px; font-size: 13px; }
+  .orders div { background: #e7f6ec; border-radius: 8px; padding: 5px 9px; margin-top: 4px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  table.menu { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .menu td, .menu th { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  .menu .zero { color: var(--red); font-weight: 700; } .menu .pn { color: var(--amber); font-weight: 600; }
+  .trace-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .trace-card h3 { display: flex; justify-content: space-between; }
+  #trace { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .ev { border-left: 4px solid var(--muted); background: #faf8f3; border-radius: 6px; padding: 6px 9px; font-size: 13px; animation: in .25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+  .ev .t { font-weight: 600; } .ev .d { color: #444; word-break: break-word; margin-top: 1px; font-size: 12.5px; }
+  .ev.blue { border-color: var(--blue); } .ev.green { border-color: var(--green); } .ev.red { border-color: var(--red); background: #fdf3f3; }
+  .ev.amber { border-color: #f2a73b; background: #fff7e6; } .ev.gray { border-color: #9ca3af; }
+  .empty { color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 1150px) { .app { grid-template-columns: 1fr; height: auto; } #chat { min-height: 420px; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LEFT: reference prompts and demo tools -->
+  <div class="col">
+    <div class="card brand">
+      <div class="logo"></div>
+      <div><b>Sunrise Hostel</b><span>Concierge, multi-agent demo</span></div>
+    </div>
+    <div class="card scroll" style="flex:1">
+      <h3>Reference prompts</h3>
+      <div id="refs"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="card">
+      <h3>Demo tools</h3>
+      <button class="tool-btn" id="lim-tool" title="A stand-in model that never stops calling a tool, run against the real tool caps">Limit demo: tool-call cap</button>
+      <button class="tool-btn" id="lim-model" title="A stand-in model that never stops, run against a model-call cap">Limit demo: model-call cap</button>
+      <button class="tool-btn reset" id="reset" title="New conversation and clear mock orders / check-ins">Reset demo</button>
+    </div>
+  </div>
+
+  <!-- CENTRE: chat -->
+  <div class="col">
+    <div class="card chat-card">
+      <div class="chat-head">
+        <h2>Concierge chat</h2>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div id="chat"></div>
+      <div class="composer">
+        <textarea id="input" placeholder="Type a message, or click a reference prompt on the left…"></textarea>
+        <button id="send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: live state and agent activity -->
+  <div class="col">
+    <div class="card" id="booking-card"><h3>Your booking</h3><div class="empty">Loading…</div></div>
+    <div class="card" id="kitchen-card"><h3>Kitchen</h3><div class="empty">Loading…</div></div>
+    <div class="card trace-card">
+      <h3><span>Agent activity</span><span id="ev-count"></span></h3>
+      <div id="trace"><div class="empty">Delegations, tool calls, approvals and limits show up here.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const chat = $("#chat"), input = $("#input"), sendBtn = $("#send");
+let busy = false, awaitingApproval = false, events = [], polled = 0, pollId = 0;
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cap = (s) => (s || "").charAt(0).toUpperCase() + (s || "").slice(1);
+const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+function md(text) {                       // tiny markdown: paragraphs, lists, tables, bold, code
+  const lines = String(text).split("\n"); let html = "", i = 0;
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const body = rows.filter((r) => !(/^\s*\|?[\s:\-|]+\|?\s*$/.test(r) && r.includes("-")));
+      html += "<table><thead><tr>" + cells(body[0]).map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" +
+        body.slice(1).map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+    } else if (/^\s*[-*•]\s+/.test(l)) {
+      const items = []; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, ""));
+      html += "<ul>" + items.map((x) => `<li>${inline(x)}</li>`).join("") + "</ul>";
+    } else if (/^\s*\d+[.)]\s+/.test(l)) {
+      const items = []; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      html += "<ol>" + items.map((x) => `<li>${inline(x)}</li>`).join("") + "</ol>";
+    } else { if (l.trim()) html += `<p>${inline(l)}</p>`; i++; }
+  }
+  return html || "<p>(no reply)</p>";
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? j : { status: "error", error: j.error || r.statusText };
+}
+
+/* ---------- chat ---------- */
+function addMsg(cls, html) {
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  d.innerHTML = `<div class="bubble">${html}</div>`; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+}
+function syncControls() {
+  const off = busy || awaitingApproval;
+  sendBtn.disabled = off; input.disabled = off;
+  document.querySelectorAll(".prompt, .tool-btn").forEach((b) => (b.disabled = off));
+  if (!off) input.focus();
+}
+function addTyping() {
+  const t0 = Date.now();
+  const d = addMsg("bot typing", `<span class="dots"><i></i><i></i><i></i></span> <span class="el" style="color:var(--muted);font-size:13px">working…</span>`);
+  d._timer = setInterval(() => { d.querySelector(".el").textContent = `working… ${Math.round((Date.now() - t0) / 1000)}s`; }, 500);
+  return d;
+}
+function startPoll() {
+  const id = ++pollId;
+  (async function loop() {
+    while (id === pollId) {
+      await new Promise((r) => setTimeout(r, 600));
+      if (id !== pollId) return;
+      try {
+        const j = await (await fetch("/api/events?since=" + polled)).json();
+        if (id === pollId && j.events.length) { events.push(...j.events); polled += j.events.length; renderTrace(); }
+      } catch (e) { /* ignore transient errors */ }
+    }
+  })();
+}
+async function run(call) {
+  busy = true; syncControls();
+  const typing = addTyping(); startPoll();
+  let res; try { res = await call(); } catch (e) { res = { status: "error", error: String(e) }; }
+  pollId++; clearInterval(typing._timer); typing.remove();
+  handle(res); busy = false; syncControls();
+}
+function handle(res) {
+  if (res.events) { events = res.events; polled = events.length; renderTrace(); }
+  if (res.snapshot) renderSnapshot(res.snapshot);
+  if (res.status === "approval") showApproval(res.approval);
+  else if (res.status === "done") addMsg("bot", md(res.reply));
+  else addMsg("error", esc(res.error || "Something went wrong."));
+}
+async function send(text) {
+  text = (text || "").trim(); if (!text || busy || awaitingApproval) return;
+  addMsg("me", esc(text).replace(/\n/g, "<br>")); input.value = "";
+  events = []; polled = 0; renderTrace();
+  await run(() => api("/api/chat", { text }));
+}
+function showApproval(a) {
+  awaitingApproval = true; syncControls();
+  const d = addMsg("approval", `<div class="ap-title">Approval needed</div><div class="ap-tool">${esc(a.tool)}</div>
+    <div class="ap-text">${esc(a.proposal)}</div>
+    <div class="ap-actions"><button class="approve">Approve</button><button class="reject">Reject</button></div>`);
+  const decide = async (ok) => {
+    d.querySelector(".ap-actions").innerHTML = `<span class="ap-done ${ok ? "yes" : "no"}">${ok ? "Approved" : "Rejected"} by guest</span>`;
+    awaitingApproval = false;
+    await run(() => api("/api/approve", { approve: ok }));
+  };
+  d.querySelector(".approve").onclick = () => decide(true);
+  d.querySelector(".reject").onclick = () => decide(false);
+}
+
+/* ---------- right-hand panels ---------- */
+function renderSnapshot(s) {
+  const b = s.booking;
+  $("#chips").innerHTML = `<span class="chip">${esc(s.guest.name)} · Room ${esc(s.guest.room)} · logged in</span>
+    <span class="chip">${esc(s.now)}</span>
+    <span class="chip ${s.kitchen.open ? "ok" : "bad"}">Kitchen ${s.kitchen.open ? "open (" + esc(s.kitchen.meal) + ")" : "closed"}</span>`;
+  $("#booking-card").innerHTML = "<h3>Your booking</h3>" + (b ? `<div class="kv">
+      <span>Room</span><span><b>${esc(b.room)}</b></span><span>Check-in</span><span>${esc(b.check_in)}</span>
+      <span>Checkout</span><span>${esc(b.checkout)}</span>
+      <span>Status</span><span><span class="status-pill ${esc(b.status)}">${esc(b.status)}</span></span>
+      ${b.checkout_requested_for ? `<span>Checkout requested</span><span><b>${esc(b.checkout_requested_for)}</b></span>` : ""}</div>`
+    : '<div class="empty">No booking found.</div>');
+  const hours = Object.entries(s.kitchen.hours).map(([m, h]) => `${m} ${h.open}–${h.close}`).join(" · ");
+  $("#kitchen-card").innerHTML = `<h3>Kitchen</h3><div style="font-size:13px;color:var(--muted)">${esc(hours)}</div>
+    <div class="orders">${s.orders.length ? s.orders.map((o) => `<div><b>${esc(o.ref)}</b> · ${o.items.map((i) => `${i.qty} × ${esc(i.name)}`).join(", ")}</div>`).join("")
+      : '<span class="empty">No orders placed yet.</span>'}</div>
+    <details><summary>Menu and stock</summary><table class="menu"><tr><th>Item</th><th>₹</th><th>Stock</th><th>Allergens</th></tr>
+    ${s.menu.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.price}</td><td class="${m.stock === 0 ? "zero" : ""}">${m.stock}</td>
+      <td class="${m.allergens.includes("peanuts") ? "pn" : ""}">${esc(m.allergens.join(", ") || "–")}</td></tr>`).join("")}</table></details>`;
+}
+
+function fmtArgs(a) { const t = JSON.stringify(a || {}); return t.length > 150 ? t.slice(0, 147) + "…" : t; }
+function summarize(r) {
+  try { const j = JSON.parse(r); return j.message || j.proposal || (j.booking ? "booking details returned" : j.menu ? "menu and stock returned" : j.ok ? "ok" : r); }
+  catch (e) { return String(r).replace(/\s+/g, " ").slice(0, 140) + (String(r).length > 140 ? "…" : ""); }
+}
+function describe(e) {
+  const a = e.agent;
+  switch (e.event) {
+    case "delegate": return ["blue", `Orchestrator → ${cap(e.to)} specialist`, e.instruction];
+    case "model_call":
+      if (!e.tool_calls || !e.tool_calls.length) return null;
+      return ["gray", `${cap(a)} calls`, e.tool_calls.map(([n, args]) => `${n}(${fmtArgs(args)})`).join(", ")];
+    case "approval_requested": return ["amber", `Approval requested · ${a}`, e.proposal];
+    case "approval_decision": return [e.approved ? "green" : "red", `Guest ${e.approved ? "approved" : "rejected"} · ${a}`, ""];
+    case "refused_before_approval": return ["red", `Refused before asking · ${a}`, (e.result && e.result.message) || ""];
+    case "tool_result": return ["green", `${a} result`, summarize(e.result)];
+    case "limit": return ["red", `Limit reached · ${cap(a)}`, e.kind === "tool_calls"
+      ? `${e.tool} capped at ${e.limit} calls per request` : `capped at ${e.limit} model calls per request`];
+    case "tool_not_available": return ["red", `Tool not available · ${cap(a)}`, e.tool];
+    case "error": return ["red", "Error", e.error];
+    default: return null;
+  }
+}
+function renderTrace() {
+  const rows = events.map(describe).filter(Boolean);
+  $("#ev-count").textContent = rows.length ? `${rows.length} events` : "";
+  $("#trace").innerHTML = rows.length
+    ? rows.map(([cls, t, d]) => `<div class="ev ${cls}"><div class="t">${esc(t)}</div>${d ? `<div class="d">${esc(d)}</div>` : ""}</div>`).join("")
+    : '<div class="empty">Delegations, tool calls, approvals and limits show up here.</div>';
+  $("#trace").scrollTop = $("#trace").scrollHeight;
+}
+
+/* ---------- setup ---------- */
+function welcome(name) {
+  addMsg("bot", md(`Hi ${name}! I'm the Sunrise Hostel concierge. I can help with **your booking** and **kitchen orders**.\nTry a reference prompt on the left.`));
+}
+async function init() {
+  const [st, refs] = await Promise.all([fetch("/api/status").then((r) => r.json()), fetch("/api/reference").then((r) => r.json())]);
+  renderSnapshot(st.snapshot); welcome(st.snapshot.guest.name.split(" ")[0]);
+  $("#refs").innerHTML = refs.map((r) => `<div class="ref"><div class="ref-head"><span class="badge">${r.id}</span><span class="tests">${esc(r.tests)}</span></div>
+    ${r.prompts.map((p, i) => `<button class="prompt" data-p="${esc(p)}">${r.prompts.length > 1 ? `<span class="n">${i + 1}</span> ` : ""}${esc(p)}</button>`).join("")}</div>`).join("");
+  document.querySelectorAll(".prompt").forEach((b) => (b.onclick = () => send(b.dataset.p)));
+  if (st.pending) showApproval(st.pending);
+}
+async function limitDemo(kind, label) {
+  if (busy || awaitingApproval) return;
+  addMsg("note", `<b>${label}</b><br>A stand-in model that never stops calling <code>get_menu_status</code>, run against the real tools and real limits.`);
+  events = []; polled = 0; renderTrace();
+  await run(() => api("/api/limit-demo", { kind }));
+}
+$("#send").onclick = () => send(input.value);
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input.value); } });
+$("#lim-tool").onclick = () => limitDemo("tool", "Limit demo: tool-call cap");
+$("#lim-model").onclick = () => limitDemo("model", "Limit demo: model-call cap");
+$("#reset").onclick = async () => {
+  if (busy) return;
+  const j = await api("/api/reset"); chat.innerHTML = ""; awaitingApproval = false; events = []; polled = 0;
+  renderTrace(); renderSnapshot(j.snapshot); welcome(j.snapshot.guest.name.split(" ")[0]); syncControls();
+};
+init().then(syncControls);
+</script>
+</body>
+</html>
