@@ -306,12 +306,12 @@ function welcome(name) {
   addMsg("bot", md(`Hi ${name}! I'm the Sunrise Hostel concierge. I can help with **your booking** and **kitchen orders**.\nTry a reference prompt on the left.`));
 }
 async function init() {
-  const [st, refs] = await Promise.all([fetch("/api/status").then((r) => r.json()), fetch("/api/reference").then((r) => r.json())]);
+  // Every open or refresh starts a new demo: no leftover approval, chat, or orders.
+  const [st, refs] = await Promise.all([api("/api/reset"), fetch("/api/reference").then((r) => r.json())]);
   renderSnapshot(st.snapshot); welcome(st.snapshot.guest.name.split(" ")[0]);
   $("#refs").innerHTML = refs.map((r) => `<div class="ref"><div class="ref-head"><span class="badge">${r.id}</span><span class="tests">${esc(r.tests)}</span></div>
     ${r.prompts.map((p, i) => `<button class="prompt" data-p="${esc(p)}">${r.prompts.length > 1 ? `<span class="n">${i + 1}</span> ` : ""}${esc(p)}</button>`).join("")}</div>`).join("");
   document.querySelectorAll(".prompt").forEach((b) => (b.onclick = () => send(b.dataset.p)));
-  if (st.pending) showApproval(st.pending);
 }
 async function limitDemo(kind, label) {
   if (busy || awaitingApproval) return;

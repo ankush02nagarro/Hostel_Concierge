@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -27,6 +28,8 @@ REFERENCE = [
 
 async def main():
     load_dotenv()
+    for stream in (sys.stdout, sys.stderr):      # model replies contain characters a Windows console can't print
+        stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--guest", default="g1", help="logged-in guest id (g1 = room 305)")
     ap.add_argument("--reference", action="store_true", help="run R1-R7 and save out/reference_run.md")
@@ -67,7 +70,7 @@ async def main():
                 reply = await turn(f"ref-{label}", p)
                 print(f"[{label}] concierge: {reply}")
                 log.append(f"### {label}\n**Guest:** {p}\n\n**Concierge:** {reply}\n")
-        Path("out/reference_run.md").write_text("\n".join(log))
+        Path("out/reference_run.md").write_text("\n".join(log), encoding="utf-8")
         return
     thread = "session-1"
     print(f"Sunrise Hostel concierge. Logged in as {guest['name']} (room {guest['room']}). Ctrl-C to quit.")
