@@ -6,6 +6,10 @@ All data is mock. Repo: <https://github.com/ankush02nagarro/Hostel_Concierge>
 
 *The demo UI: the R3 order waits for approval, R5 uses both specialists, and the limit demo stops a looping model.*
 
+## Demo Video
+
+▶ **[Watch the demo video](https://nagarro-my.sharepoint.com/:v:/p/ankush02/IQAW85r_JC5qTJf4CivKNN3qAYDSK3MvGIs-JiFAVy8BtFk?e=kZIqjF)** — 3 to 4 min: R3 with approval, R5 with both specialists, and a limit stopping a loop (a Nagarro account may be required to view it).
+
 ## Deliverables
 | Deliverable | Where |
 |---|---|
@@ -14,7 +18,7 @@ All data is mock. Repo: <https://github.com/ankush02nagarro/Hostel_Concierge>
 | Output for the reference prompts R1 to R7 (traces) | [`docs/reference_run.md`](docs/reference_run.md) |
 | Screenshot of the demo UI | [`docs/screenshots/ui-demo-r3-r5-limit.png`](docs/screenshots/ui-demo-r3-r5-limit.png) |
 | Design note (1 page) | [`docs/DESIGN_NOTE.md`](docs/DESIGN_NOTE.md) |
-| Demo video (3 to 4 min: R3 with approval, R5 with both specialists, a limit stopping a loop) | [Watch the demo video](https://nagarro-my.sharepoint.com/:v:/p/ankush02/IQAW85r_JC5qTJf4CivKNN3qAXiK922W8ZvmsYi3m8jIrn8?e=LY3nVV) |
+| Demo video (3 to 4 min: R3 with approval, R5 with both specialists, a limit stopping a loop) | [Watch the demo video](https://nagarro-my.sharepoint.com/:v:/p/ankush02/IQAW85r_JC5qTJf4CivKNN3qAYDSK3MvGIs-JiFAVy8BtFk?e=kZIqjF) |
 
 ## Setup
 Needs Python 3.11+ (async context propagation for approval pauses).
